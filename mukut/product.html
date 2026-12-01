@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23141413'/%3E%3Ctext x='16' y='23' font-family='Arial' font-size='20' font-weight='bold' fill='%23F9F8F6' text-anchor='middle'%3EM%3C/text%3E%3C/svg%3E">
+<title>MUKUT — Product</title>
+<meta name="description" content="MUKUT cap product page: drag to rotate, pick your size, COD available.">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<div id="site-header"></div>
+<main>
+  <section>
+    <div class="wrap">
+      <p><a href="shop.html" style="font-weight:700;">&larr; Back to The Wall</a></p>
+      <div class="pd-grid" style="margin-top: 20px;">
+        <div>
+          <div class="rotate-box" id="rotate-box">
+            <img id="rotate-img" src="" alt="Product view. Drag to rotate.">
+            <span class="rotate-hint" id="rotate-hint">Drag to rotate</span>
+            <div class="rotate-dots" id="rotate-dots"></div>
+          </div>
+          <div class="pd-wall" id="pd-wall" style="margin-top: 16px;"></div>
+        </div>
+        <div class="buy-box" id="buy-box"></div>
+      </div>
+      <div class="pd-below">
+        <hr class="rule">
+        <div class="specs-grid">
+          <div>
+            <h2 style="font-size: 28px;">Fit, measured.</h2>
+            <table class="spec-table" id="spec-table"></table>
+          </div>
+          <div>
+            <h2 style="font-size: 28px;">Details.</h2>
+            <div id="spec-details"></div>
+          </div>
+        </div>
+        <hr class="rule">
+        <div style="padding: 40px 0;">
+          <h2 style="font-size: 28px;">You may also like.</h2>
+          <div class="wall-grid" id="also-like" style="margin-top: 20px;"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="modal-veil" id="fit-modal">
+  <div class="modal" role="dialog" aria-label="Fit guide">
+    <button class="close-x" id="fit-modal-close" type="button">Close</button>
+    <p class="eyebrow">Fit guide</p>
+    <h2>Measure your head.</h2>
+    <p>Wrap a soft tape, or a string, around your head just above your eyebrows and ears. Mark where it meets, then measure the string against a ruler. That number, in cm, is your head size.</p>
+    <table class="spec-table" style="margin-top: 16px;">
+      <tr><th>Size</th><th>Head circumference</th></tr>
+      <tr><td>S</td><td>56 to 58.5 cm</td></tr>
+      <tr><td>M</td><td>59 to 61.5 cm</td></tr>
+      <tr><td>L</td><td>61 to 63 cm</td></tr>
+    </table>
+    <p style="margin-top: 16px;">Between sizes? Go up. A cap that is slightly loose adjusts down with the strap; a tight one does not stretch.</p>
+    <p><a class="btn primary" href="fit-finder.html">Take the Fit Finder instead</a></p>
+  </div>
+</div>
+
+<div id="site-footer"></div>
+<div id="cart-root"></div>
+<script src="assets/js/config.js"></script>
+<script src="assets/js/catalogue.js"></script>
+<script src="assets/js/supabase.js"></script>
+<script src="assets/js/store.js"></script>
+<script src="assets/js/product.js"></script>
+</body>
+</html>

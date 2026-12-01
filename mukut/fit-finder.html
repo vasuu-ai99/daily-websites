@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23141413'/%3E%3Ctext x='16' y='23' font-family='Arial' font-size='20' font-weight='bold' fill='%23F9F8F6' text-anchor='middle'%3EM%3C/text%3E%3C/svg%3E">
+<title>Fit Finder — MUKUT</title>
+<meta name="description" content="3 questions, 30 seconds. The MUKUT Fit Finder recommends your hat and your size.">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<div id="site-header"></div>
+<main>
+  <section>
+    <div class="wrap">
+      <p class="eyebrow">Fit Finder</p>
+      <h1>Find your perfect fit.</h1>
+      <p class="lede">Answer 3 questions. We match your head to a hat, and pre-select your size on the product page.</p>
+      <div class="ff-grid" style="margin-top: 32px;">
+        <div class="ff-left">
+          <div class="progress"><i id="ff-progress" style="width: 33%"></i></div>
+          <div id="ff-step"></div>
+          <div class="ff-nav">
+            <button class="btn ghost" id="ff-back" type="button">Back</button>
+            <button class="btn primary" id="ff-next" type="button">Continue</button>
+          </div>
+          <p style="margin-top: 16px;"><button type="button" class="fit-link" id="ff-restart">Start over</button></p>
+        </div>
+        <div class="ff-right">
+          <p class="eyebrow" style="margin-bottom: 12px;">Live matches</p>
+          <div class="ff-live" id="ff-live"></div>
+          <div id="ff-result" style="margin-top: 20px;"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<div id="site-footer"></div>
+<div id="cart-root"></div>
+<script src="assets/js/config.js"></script>
+<script src="assets/js/catalogue.js"></script>
+<script src="assets/js/supabase.js"></script>
+<script src="assets/js/store.js"></script>
+<script src="assets/js/fitfinder.js"></script>
+</body>
+</html>

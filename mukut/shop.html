@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23141413'/%3E%3Ctext x='16' y='23' font-family='Arial' font-size='20' font-weight='bold' fill='%23F9F8F6' text-anchor='middle'%3EM%3C/text%3E%3C/svg%3E">
+<title>Shop The Wall — MUKUT</title>
+<meta name="description" content="All 8 MUKUT caps on one wall. Filter by shape, colour and price.">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<div id="site-header"></div>
+<main>
+  <section>
+    <div class="wrap">
+      <p class="eyebrow">Shop</p>
+      <h1>The Wall.</h1>
+      <p class="lede">Every cap we make, on one wall, like a shop display. Filter it down to the one that fits your head and your day.</p>
+      <div class="filters" style="margin-top: 28px;">
+        <div class="chip-row" id="shape-chips" role="group" aria-label="Filter by shape"></div>
+        <select id="sort" aria-label="Sort products">
+          <option value="featured">Sort: Featured</option>
+          <option value="price-asc">Price: low to high</option>
+          <option value="price-desc">Price: high to low</option>
+          <option value="name">Name A to Z</option>
+        </select>
+        <select id="price-filter" aria-label="Filter by price">
+          <option value="all">All prices</option>
+          <option value="under-1800">Under Rs. 1,800</option>
+          <option value="1800-2200">Rs. 1,800 to Rs. 2,200</option>
+          <option value="over-2200">Over Rs. 2,200</option>
+        </select>
+      </div>
+      <div class="wall-grid" id="shop-grid" style="margin-top: 28px;"></div>
+      <p id="shop-empty" style="display:none; color: var(--muted);">Nothing matches those filters. Try clearing them.</p>
+      <hr class="rule" style="margin-top: 56px;">
+      <div style="margin-top: 32px; display: flex; gap: 24px; align-items: center; flex-wrap: wrap;">
+        <h2 style="margin: 0; font-size: 28px;">Build your own 3-pack.</h2>
+        <p style="margin: 0; color: var(--muted);">Any 3 caps, save Rs. 500. The discount applies itself in the cart.</p>
+        <a class="btn primary" href="fit-finder.html">Start with the Fit Finder</a>
+      </div>
+    </div>
+  </section>
+</main>
+<div id="site-footer"></div>
+<div id="cart-root"></div>
+<script src="assets/js/config.js"></script>
+<script src="assets/js/catalogue.js"></script>
+<script src="assets/js/supabase.js"></script>
+<script src="assets/js/store.js"></script>
+<script src="assets/js/shop.js"></script>
+</body>
+</html>

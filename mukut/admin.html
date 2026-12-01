@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23141413'/%3E%3Ctext x='16' y='23' font-family='Arial' font-size='20' font-weight='bold' fill='%23F9F8F6' text-anchor='middle'%3EM%3C/text%3E%3C/svg%3E">
+<title>MUKUT Admin</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="stylesheet" href="assets/css/admin.css">
+</head>
+<body>
+<div id="admin-setup" style="display:none;">
+  <div class="admin-login"><div class="login-card">
+    <h1>MUKUT Admin</h1>
+    <p class="sub">The store backend is not connected yet.</p>
+    <p>Open <code>assets/js/config.js</code> and fill in the Supabase project URL and anon key, then reload this page.</p>
+  </div></div>
+</div>
+
+<div id="admin-login" style="display:none;">
+  <div class="admin-login"><div class="login-card">
+    <h1>MUKUT Admin</h1>
+    <p class="sub">Sign in with your admin email and password.</p>
+    <form id="login-form">
+      <div class="field"><label for="ad-email">Email</label><input id="ad-email" type="email" autocomplete="username" required></div>
+      <div class="field"><label for="ad-pass">Password</label><input id="ad-pass" type="password" autocomplete="current-password" required></div>
+      <p class="err" id="login-err"></p>
+      <button class="btn" type="submit" id="login-btn" style="width:100%;">Sign in</button>
+    </form>
+    <p class="muted" style="margin-top:16px;">First account ever signed in here becomes the admin. Later accounts are refused.</p>
+  </div></div>
+</div>
+
+<div id="admin-app" style="display:none;">
+  <div class="admin-top"><div class="wrap">
+    <span class="brand">MUKUT ADMIN</span>
+    <span class="who" id="admin-who"></span>
+    <button type="button" id="logout-btn">Log out</button>
+  </div></div>
+  <div class="wrap">
+    <div class="tabs">
+      <button type="button" data-tab="dashboard" class="on">Dashboard</button>
+      <button type="button" data-tab="products">Products</button>
+      <button type="button" data-tab="orders">Orders</button>
+      <button type="button" data-tab="settings">Settings</button>
+    </div>
+
+    <div class="panel" id="tab-dashboard">
+      <h1>Today</h1>
+      <div class="stats">
+        <div class="stat"><div class="v" id="st-revenue">Rs. 0</div><div class="k">Revenue today</div></div>
+        <div class="stat"><div class="v" id="st-orders">0</div><div class="k">Orders today</div></div>
+        <div class="stat"><div class="v" id="st-pending">0</div><div class="k">Pending orders</div></div>
+        <div class="stat" id="st-low-card"><div class="v" id="st-low">0</div><div class="k">Low-stock products (under 5)</div></div>
+      </div>
+      <div class="card">
+        <h2>Latest orders</h2>
+        <div id="dash-orders"><p class="muted">Loading…</p></div>
+      </div>
+    </div>
+
+    <div class="panel" id="tab-products" hidden>
+      <h1>Products</h1>
+      <div class="card">
+        <h2 id="prod-form-title">Add a product</h2>
+        <form id="prod-form">
+          <input type="hidden" id="pf-id">
+          <div class="form-grid">
+            <div class="field"><label for="pf-name">Name</label><input id="pf-name" required></div>
+            <div class="field"><label for="pf-slug">Slug (lowercase, hyphens)</label><input id="pf-slug" required></div>
+            <div class="field"><label for="pf-shape">Shape</label><input id="pf-shape" required placeholder="Trucker, Dad cap, Deep flat…"></div>
+            <div class="field"><label for="pf-colourway">Colourway</label><input id="pf-colourway" required></div>
+            <div class="field"><label for="pf-hex">Colour hex</label><input id="pf-hex" value="#E4572E"></div>
+            <div class="field"><label for="pf-image">Image file (in assets/img)</label><input id="pf-image" placeholder="jaipur-dust-front.jpg"></div>
+            <div class="field"><label for="pf-price">Price (Rs.)</label><input id="pf-price" type="number" min="0" required></div>
+            <div class="field"><label for="pf-mrp">MRP (Rs.)</label><input id="pf-mrp" type="number" min="0"></div>
+            <div class="field"><label for="pf-stock">Stock</label><input id="pf-stock" type="number" min="0" value="10"></div>
+            <div class="field"><label for="pf-depth">Crown depth (cm)</label><input id="pf-depth" type="number" step="0.1"></div>
+            <div class="field"><label for="pf-visor">Visor width (cm)</label><input id="pf-visor" type="number" step="0.1"></div>
+            <div class="field full"><label for="pf-desc">Description</label><textarea id="pf-desc" rows="2"></textarea></div>
+            <label class="check"><input type="checkbox" id="pf-featured"> Featured</label>
+            <label class="check"><input type="checkbox" id="pf-visible" checked> Visible in store</label>
+          </div>
+          <div style="display:flex; gap:10px; margin-top:16px;">
+            <button class="btn accent" type="submit" id="pf-save">Save product</button>
+            <button class="btn ghost" type="button" id="pf-cancel">Clear form</button>
+          </div>
+          <p class="err" id="pf-err"></p>
+        </form>
+      </div>
+      <div class="card">
+        <h2>All products</h2>
+        <div id="prod-list"><p class="muted">Loading…</p></div>
+      </div>
+    </div>
+
+    <div class="panel" id="tab-orders" hidden>
+      <h1>Orders</h1>
+      <div class="card"><div id="order-list"><p class="muted">Loading…</p></div></div>
+    </div>
+
+    <div class="panel" id="tab-settings" hidden>
+      <h1>Store settings</h1>
+      <div class="card">
+        <form id="settings-form">
+          <div class="form-grid">
+            <div class="field"><label for="sf-name">Store name</label><input id="sf-name"></div>
+            <div class="field"><label for="sf-wa">WhatsApp number (with country code)</label><input id="sf-wa" placeholder="919876543210"></div>
+            <div class="field"><label for="sf-upi">UPI ID (shown at checkout)</label><input id="sf-upi" placeholder="mukut@upi"></div>
+            <div class="field"><label for="sf-delivery">Delivery charge (Rs.)</label><input id="sf-delivery" type="number" min="0"></div>
+            <div class="field"><label for="sf-threshold">Free-shipping threshold (Rs.)</label><input id="sf-threshold" type="number" min="0"></div>
+            <div class="field full"><label for="sf-ann">Announcement line</label><input id="sf-ann"></div>
+          </div>
+          <button class="btn accent" type="submit" id="sf-save">Save settings</button>
+          <p class="err" id="sf-err"></p>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="assets/js/config.js"></script>
+<script src="assets/js/catalogue.js"></script>
+<script src="assets/js/supabase.js"></script>
+<script src="assets/js/admin.js"></script>
+</body>
+</html>
