@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Seller Dashboard — Vasux Bazaar</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="header"><div class="container">
+  <a class="logo" href="index.html">Vasux<span>Bazaar</span> <span style="font-size:14px;color:var(--muted)">Seller Dashboard</span></a>
+  <nav class="navlinks"><a href="index.html">View store</a><button class="linklike" onclick="adminLogout()">Logout</button></nav>
+</div></header>
+
+<main class="container page" id="loginBox" style="max-width:440px">
+  <div class="panel">
+    <h2>Seller login</h2>
+    <p style="color:var(--muted);margin-bottom:14px">This dashboard is for sellers only. Enter the admin passcode to continue.</p>
+    <label>Passcode</label>
+    <input id="adminPass" type="password" placeholder="Admin passcode" style="margin-bottom:12px">
+    <button class="btn block" onclick="adminLogin()">Login to dashboard</button>
+    <p id="loginErr" style="color:#B42318;font-weight:600;margin-top:10px"></p>
+    <p style="color:var(--muted);font-size:13px;margin-top:12px">Demo passcode: vasux123</p>
+  </div>
+</main>
+
+<main class="container page" id="dashBox" style="display:none">
+  <h1>Seller Dashboard</h1>
+  <p class="sub">Manage your catalogue and fulfil orders.</p>
+  <div class="adminstat">
+    <div class="statcard"><strong id="statProducts">0</strong><span>Products listed</span></div>
+    <div class="statcard"><strong id="statOrders">0</strong><span>Total orders</span></div>
+    <div class="statcard"><strong id="statRevenue">₹0</strong><span>Total revenue</span></div>
+    <div class="statcard"><strong id="statPending">0</strong><span>Orders to fulfil</span></div>
+  </div>
+
+  <div class="panel"><h2>Add a product</h2>
+    <form id="addForm" class="formgrid">
+      <div><label>Name</label><input id="nName" required placeholder="Product name"></div>
+      <div><label>Brand</label><input id="nBrand" required placeholder="Brand"></div>
+      <div><label>Category</label><select id="nCat"><option>Electronics</option><option>Fashion</option><option>Home</option></select></div>
+      <div><label>Price (₹)</label><input id="nPrice" type="number" min="1" required placeholder="999"></div>
+      <div><label>MRP (₹)</label><input id="nMrp" type="number" min="1" required placeholder="1999"></div>
+      <div><label>Rating (0 to 5)</label><input id="nRating" type="number" step="0.1" min="0" max="5" value="4.5"></div>
+      <div><label>Reviews</label><input id="nReviews" type="number" min="0" value="10"></div>
+      <div><label>Badge (optional)</label><input id="nBadge" placeholder="Bestseller / New Launch"></div>
+      <div class="full"><label>Image URL</label><input id="nImg" placeholder="https://images.unsplash.com/... (leave blank for a placeholder image)"></div>
+      <div class="full"><label>Description</label><textarea id="nDesc" rows="2" placeholder="Short product description"></textarea></div>
+      <div class="full"><button class="btn" type="submit">Add product</button></div>
+    </form>
+  </div>
+
+  <div class="panel"><h2>Products</h2><div style="overflow-x:auto"><table class="admintable"><thead><tr><th></th><th>Product</th><th>Category</th><th>Price</th><th>Rating</th><th>Actions</th></tr></thead><tbody id="prodRows"></tbody></table></div></div>
+
+  <div class="panel"><h2>Orders</h2><div id="orderRows"></div></div>
+</main>
+
+<footer class="footer"><div class="container">
+  <div><h3>Vasux<span style="color:var(--accent)">Bazaar</span></h3><p>Seller dashboard. Internal use only.</p></div>
+  <div><h4>Links</h4><a href="index.html">Storefront</a><a href="https://vasux.in">Vasux.in</a></div>
+</div>
+<div class="copybar"><div class="container"><span>©2026 Vasux.in</span></div></div></footer>
+<a class="vasux-badge" href="https://vasux.in" target="_blank" rel="noopener">Crafted by vasux.in</a>
+<script src="data.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>

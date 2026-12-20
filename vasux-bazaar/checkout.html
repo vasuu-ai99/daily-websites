@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Checkout — Vasux Bazaar</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="topbar"><div class="container"><span>Secure checkout</span><span>UPI and COD accepted</span></div></div>
+<header class="header"><div class="container">
+  <a class="logo" href="index.html">Vasux<span>Bazaar</span></a>
+  <nav class="navlinks"><a href="index.html">Continue shopping</a><a href="orders.html">My Orders</a></nav>
+</div></header>
+
+<main class="container page" id="checkoutPage">
+  <h1>Checkout</h1>
+  <p class="sub">Delivery address and payment. This is a demo checkout, no real money is charged.</p>
+  <div class="twocol">
+    <div>
+      <div class="panel"><h2>Delivery address</h2>
+        <form id="checkoutForm" class="formgrid">
+          <div><label>Full name</label><input id="fName" required placeholder="Your full name"></div>
+          <div><label>Phone</label><input id="fPhone" required pattern="[0-9]{10}" placeholder="10 digit mobile number"></div>
+          <div class="full"><label>Address</label><input id="fAddr" required placeholder="House no, street, area"></div>
+          <div><label>City</label><input id="fCity" required placeholder="City"></div>
+          <div><label>PIN code</label><input id="fPin" required pattern="[0-9]{6}" placeholder="6 digit PIN"></div>
+          <div><label>State</label><input id="fState" required placeholder="State"></div>
+          <div><label>Landmark (optional)</label><input id="fLand" placeholder="Near..."></div>
+        </form>
+      </div>
+      <div class="panel"><h2>Payment method</h2>
+        <div class="payopt sel" data-pay="UPI" onclick="pickPay(this)"><input type="radio" name="pay" checked><div><b>UPI</b><small>Pay with any UPI app. Demo only, no money moves.</small></div></div>
+        <div id="upiBox"><label>UPI ID (optional)</label><input id="fUpi" placeholder="name@upi"></div>
+        <div class="payopt" data-pay="COD" onclick="pickPay(this)"><input type="radio" name="pay"><div><b>Cash on Delivery</b><small>Pay in cash or UPI when the order arrives.</small></div></div>
+        <div class="payopt" data-pay="Card" onclick="pickPay(this)"><input type="radio" name="pay"><div><b>Card</b><small>Credit or debit card. Demo only.</small></div></div>
+      </div>
+    </div>
+    <div class="panel"><h2>Order summary</h2><div id="summaryItems"></div><div id="summaryTotals"></div>
+      <button class="btn block" style="margin-top:16px" onclick="placeOrder()">Place Order</button>
+      <p style="color:var(--muted);font-size:13px;margin-top:10px;text-align:center">Demo checkout. No payment is processed and no real order is shipped.</p>
+    </div>
+  </div>
+</main>
+
+<main class="container page" id="successPage" style="display:none">
+  <div class="panel success">
+    <div class="tick">✓</div>
+    <h1>Order placed</h1>
+    <p class="sub" id="successText"></p>
+    <p id="successMeta" style="margin-bottom:22px"></p>
+    <a class="btn" href="orders.html">Track my order</a>
+    <a class="btn ghost" href="index.html" style="margin-left:10px">Continue shopping</a>
+  </div>
+</main>
+
+<footer class="footer"><div class="container">
+  <div><h3>Vasux<span style="color:var(--accent)">Bazaar</span></h3><p>Everything you need. One bazaar.</p></div>
+  <div><h4>Shop</h4><a href="index.html">All products</a><a href="orders.html">Track my order</a></div>
+  <div><h4>Help</h4><a href="orders.html">My orders</a><a href="https://vasux.in">About Vasux</a></div>
+</div>
+<div class="copybar"><div class="container"><span>©2026 Vasux.in — Vasux Bazaar is a fictional demo marketplace.</span><span>Contact: thevasu.contact@gmail.com</span></div></div></footer>
+<a class="vasux-badge" href="https://vasux.in" target="_blank" rel="noopener">Crafted by vasux.in</a>
+<script src="data.js"></script>
+<script src="checkout.js"></script>
+</body>
+</html>
