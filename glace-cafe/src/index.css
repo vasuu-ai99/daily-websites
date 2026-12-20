@@ -15,7 +15,10 @@
     background-color: #0E0A07;
     color: #F5EFE6;
     font-family: var(--font-sans-body);
-    overflow-x: hidden;
+    /* overflow-x: clip (NOT hidden) — hidden creates a scroll container on
+       an ancestor and silently breaks position: sticky (hero header + the
+       Scroll Story glass). clip prevents horizontal scroll without that. */
+    overflow-x: clip;
   }
 }
 

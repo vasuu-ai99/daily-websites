@@ -23,7 +23,12 @@ function Reveal({ children, className = '', delay = 0 }: { children: React.React
       { threshold: 0.12 },
     );
     obs.observe(el);
-    return () => obs.disconnect();
+    // Safety: never leave content stuck invisible if the observer never fires.
+    const t = window.setTimeout(() => setVisible(true), 2500);
+    return () => {
+      obs.disconnect();
+      window.clearTimeout(t);
+    };
   }, []);
   return (
     <div
@@ -107,46 +112,48 @@ export default function App() {
     });
   }, []);
 
-  // Scroll progress + sticky header state
+  // Scroll progress + sticky header state + scroll-driven story drink.
+  // The story drink is driven by real scroll position, not by an
+  // IntersectionObserver threshold (which was flaky: a tall step rarely
+  // reached 55% visibility, so the glass often never changed).
+  // Viewport centre crossing the story section maps 0..1 -> drink 0..3.
   useEffect(() => {
-    const onScroll = () => {
+    let raf = 0;
+    const update = () => {
+      raf = 0;
       const y = window.scrollY;
       setScrolled(y > 40);
       const max = document.documentElement.scrollHeight - window.innerHeight;
       setScrollProgress(max > 0 ? Math.min(1, y / max) : 0);
+      const story = storyRef.current;
+      if (!story) return;
+      const rect = story.getBoundingClientRect();
+      const vh = window.innerHeight;
+      const centre = vh * 0.5;
+      // Story is active while the viewport centre is inside it.
+      const inStory = centre >= rect.top && centre <= rect.bottom;
+      setStoryInView(inStory);
+      if (!inStory) return;
+      const progress = Math.min(1, Math.max(0, (centre - rect.top) / rect.height));
+      const idx = Math.min(DRINKS.length - 1, Math.floor(progress * DRINKS.length));
+      setActiveIndex((prev) => {
+        if (prev !== idx) {
+          // Defer the cycle-key bump out of the state updater.
+          window.setTimeout(() => setCycleKey((k) => k + 1), 0);
+        }
+        return idx;
+      });
     };
-    onScroll();
+    const onScroll = () => {
+      if (!raf) raf = window.requestAnimationFrame(update);
+    };
+    update();
     window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
-
-  // Scroll story: each step swaps the glass as it enters the viewport
-  useEffect(() => {
-    const obs = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (!entry.isIntersecting) return;
-          const idx = Number((entry.target as HTMLElement).dataset.step);
-          if (!Number.isNaN(idx)) {
-            setStoryInView(true);
-            setActiveIndex((prev) => {
-              if (prev !== idx) setCycleKey((k) => k + 1);
-              return idx;
-            });
-          }
-        });
-      },
-      { threshold: 0.55 },
-    );
-    stepRefs.current.forEach((el) => el && obs.observe(el));
-    const storyObs = new IntersectionObserver(
-      ([entry]) => setStoryInView(entry.isIntersecting),
-      { threshold: 0.05 },
-    );
-    if (storyRef.current) storyObs.observe(storyRef.current);
+    window.addEventListener('resize', onScroll);
     return () => {
-      obs.disconnect();
-      storyObs.disconnect();
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+      if (raf) window.cancelAnimationFrame(raf);
     };
   }, []);
 
@@ -166,7 +173,7 @@ export default function App() {
   };
 
   return (
-    <div className="relative w-full min-h-[100dvh] overflow-x-hidden bg-[#0E0A07] text-[#F5EFE6] select-none">
+    <div className="relative w-full min-h-[100dvh] bg-[#0E0A07] text-[#F5EFE6] select-none">
       {/* Scroll progress bar */}
       <div
         aria-hidden="true"
@@ -193,7 +200,7 @@ export default function App() {
 
       {/* Header — sticky, gains blur + border after scrolling */}
       <header
-        className={`sticky top-0 z-40 flex w-full items-center justify-between gap-4 px-5 sm:px-8 lg:px-14 pt-5 pb-3 md:pt-4 transition-all duration-300 ${
+        className={`sticky top-0 z-40 flex w-full items-center justify-between gap-4 px-5 sm:px-8 lg:px-14 pt-3 pb-2 transition-all duration-300 ${
           scrolled ? 'bg-[#0E0A07]/85 backdrop-blur-md border-b border-[#F5EFE6]/10' : 'bg-transparent'
         }`}
       >
@@ -246,8 +253,8 @@ export default function App() {
       </header>
 
       {/* ============ HERO (100dvh) ============ */}
-      <main id="home" className="relative z-10 flex min-h-[calc(100dvh-64px)] w-full max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-14 py-2 md:py-0 flex-col justify-center">
-        <div className="grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-y-5 md:gap-y-0 md:gap-x-4 lg:gap-x-10 w-full">
+      <main id="home" className="relative z-10 flex min-h-[calc(100dvh-52px)] w-full max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-14 py-1 flex-col justify-center">
+        <div className="grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-y-2 md:gap-y-0 md:gap-x-4 lg:gap-x-10 w-full">
           {/* CENTER CUP */}
           <div className="order-1 md:order-2 flex flex-col items-center justify-center relative py-2 md:py-0">
             <div
@@ -273,7 +280,7 @@ export default function App() {
             />
 
             <div className="relative z-10 flex flex-col items-center justify-center">
-              <div className="relative w-[195px] h-[290px] sm:w-[225px] sm:h-[330px] md:w-[190px] md:h-[min(48vh,300px)] lg:w-[295px] lg:h-[min(60vh,460px)] xl:w-[335px] xl:h-[min(64vh,520px)] flex items-center justify-center">
+              <div className="relative w-[168px] h-[248px] sm:w-[195px] sm:h-[288px] md:w-[180px] md:h-[min(42vh,272px)] lg:w-[255px] lg:h-[min(50vh,388px)] xl:w-[295px] xl:h-[min(54vh,430px)] flex items-center justify-center">
                 <FloatingIngredients
                   key={`ing-${currentDrink.id}-${cycleKey}`}
                   drinkId={currentDrink.id}
@@ -352,14 +359,8 @@ export default function App() {
           </div>
         </div>
 
-        {/* Scroll cue */}
-        <div className="relative z-20 mt-8 flex flex-col items-center gap-2 pb-2">
-          <span className="text-[11px] tracking-[0.28em] uppercase text-[#A99B8E]">Scroll — the glass changes</span>
-          <span className="animate-scroll-cue block h-8 w-px bg-gradient-to-b from-[#D8BC98] to-transparent" />
-        </div>
-
         {/* Thumbnails + socials */}
-        <div className="relative z-30 w-full flex flex-col sm:flex-row items-center sm:items-end justify-center md:justify-end gap-3 sm:gap-4 lg:gap-5 pb-6 pt-2">
+        <div className="relative z-30 w-full flex flex-col sm:flex-row items-center sm:items-end justify-center md:justify-end gap-2 sm:gap-4 lg:gap-5 pb-3 pt-1">
           <div role="tablist" aria-label="Choose a signature drink" className="flex items-center justify-center gap-2 sm:gap-2.5 lg:gap-3">
             {DRINKS.map((drink, index) => {
               const isActive = index === activeIndex;
@@ -373,7 +374,7 @@ export default function App() {
                   aria-label={drink.fullTitle}
                   title={drink.fullTitle}
                   onClick={() => handleSelectDrink(index)}
-                  className={`group relative h-[52px] w-[52px] md:h-[46px] md:w-[46px] lg:h-[64px] lg:w-[64px] shrink-0 overflow-hidden transition-all duration-300 cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#F5EFE6] ${
+                  className={`group relative h-[48px] w-[48px] md:h-[44px] md:w-[44px] lg:h-[56px] lg:w-[56px] shrink-0 overflow-hidden transition-all duration-300 cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#F5EFE6] ${
                     isActive ? 'scale-[1.03] opacity-100' : 'opacity-55 hover:opacity-90 border border-[#F5EFE6]/15'
                   }`}
                   style={{
@@ -437,19 +438,21 @@ export default function App() {
         </div>
       </div>
 
-      {/* ============ SCROLL STORY — glass changes as you scroll ============ */}
-      <section id="story" ref={storyRef} className="relative z-10 w-full max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-14 py-16 md:py-24">
+      {/* ============ SCROLL STORY ============ */}
+      <section id="story" ref={storyRef} className="relative z-10 w-full max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-14 py-12 md:py-16">
         <Reveal>
           <p className="font-editorial italic text-sm tracking-wide text-[#A89A8C]">Four pours, one slow ritual</p>
           <h2 className="mt-2 font-display text-3xl sm:text-4xl lg:text-5xl leading-tight max-w-[22ch]">
-            Keep scrolling. <span className="italic" style={{ color: currentDrink.accentHex }}>Watch the glass change.</span>
+            Four pours, <span className="italic" style={{ color: currentDrink.accentHex }}>one slow ritual.</span>
           </h2>
         </Reveal>
 
-        <div className="mt-10 grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-12">
-          {/* Sticky glass */}
-          <div className="sticky top-16 md:top-0 z-10 h-[54vh] md:h-screen self-start flex flex-col items-center justify-center bg-[#0E0A07]/90 md:bg-transparent rounded-2xl md:rounded-none">
-            <div className="relative w-[190px] h-[290px] sm:w-[230px] sm:h-[340px] lg:w-[300px] lg:h-[460px] flex items-center justify-center">
+        <div className="mt-8 grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-12 items-start">
+          {/* Sticky glass — stays pinned while the steps scroll past.
+              Works only because no ancestor has overflow hidden/auto;
+              see the overflow-x: clip note in index.css. */}
+          <div className="sticky top-[52px] md:top-0 z-10 h-[52vh] md:h-[100dvh] self-start flex flex-col items-center justify-center overflow-visible">
+            <div className="relative w-[180px] h-[272px] sm:w-[215px] sm:h-[320px] lg:w-[280px] lg:h-[420px] flex items-center justify-center shrink-0">
               <div
                 aria-hidden="true"
                 className="pointer-events-none absolute w-[220px] h-[220px] lg:w-[360px] lg:h-[360px] rounded-full blur-[72px] transition-colors duration-1000 ease-out"
@@ -463,7 +466,7 @@ export default function App() {
             <p key={`story-name-${currentDrink.id}-${cycleKey}`} className="animate-text-enter mt-2 font-display text-xl md:text-2xl text-center">
               {currentDrink.fullTitle}
             </p>
-            <p className="mt-1 text-sm text-[#A99B8E]">{currentDrink.price} · Scroll for the next pour</p>
+            <p className="mt-1 text-sm text-[#A99B8E]">{currentDrink.price}</p>
             <div className="mt-4 flex gap-2">
               {DRINKS.map((d, i) => (
                 <button
@@ -490,21 +493,21 @@ export default function App() {
                   stepRefs.current[i] = el;
                 }}
                 data-step={i}
-                className="min-h-[70vh] md:min-h-[85vh] flex flex-col justify-center border-t border-[#F5EFE6]/10 first:border-t-0 py-10"
+                className="min-h-[68vh] md:min-h-[78vh] flex flex-col justify-center border-t border-[#F5EFE6]/10 first:border-t-0 py-8"
               >
                 <Reveal>
-                  <span className="font-display text-6xl md:text-7xl" style={{ color: drink.accentHex }}>
+                  <span className="font-display text-5xl md:text-6xl" style={{ color: drink.accentHex }}>
                     0{i + 1}
                   </span>
-                  <h3 className="mt-4 font-display text-3xl md:text-4xl leading-tight">{drink.titleLines[0]}<br />{drink.titleLines[1]}</h3>
-                  <p className="mt-4 max-w-[38ch] font-body font-light leading-[1.7] text-[#A99B8C]">{drink.description}</p>
-                  <div className="mt-6 overflow-hidden rounded-xl border border-[#F5EFE6]/10">
+                  <h3 className="mt-3 font-display text-2xl md:text-3xl leading-tight">{drink.titleLines[0]}<br />{drink.titleLines[1]}</h3>
+                  <p className="mt-3 max-w-[38ch] font-body font-light leading-[1.6] text-[#A99B8C]">{drink.description}</p>
+                  <div className="mt-4 h-[36vh] md:h-[40vh] overflow-hidden rounded-xl border border-[#F5EFE6]/10">
                     <img
                       src={drink.photo}
                       alt={drink.alt}
                       loading="lazy"
                       referrerPolicy="no-referrer"
-                      className="w-full aspect-[4/5] object-cover transition-transform duration-700 hover:scale-105"
+                      className="h-full w-full object-cover transition-transform duration-700 hover:scale-105"
                     />
                   </div>
                   <div className="mt-5 flex items-center gap-4">
