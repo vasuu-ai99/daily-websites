@@ -1,0 +1,6 @@
+{
+  "name": "Glacé",
+  "description": "Slow brewed, served cold. Small-batch iced coffee, ceremonial matcha, and botanical teas over crystal-clear ice.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
