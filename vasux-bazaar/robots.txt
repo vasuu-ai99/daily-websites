@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+Disallow: /admin.html
+Sitemap: https://vasux-bazaar-vasuxpareek24s-projects.vercel.app/sitemap.xml

@@ -1,5 +1,5 @@
 // Zelora — order tracking
-const STEPS = ZL_ORDER_STEPS;
+const STEPS = (typeof ZL_ORDER_STEPS !== "undefined" && ZL_ORDER_STEPS) || ["Pending", "Processing", "Shipped", "Delivered"];
 
 function renderOrders() {
   const orders = zlGetOrders();
