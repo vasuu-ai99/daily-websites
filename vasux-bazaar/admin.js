@@ -108,7 +108,8 @@ function editProduct(id) {
   document.getElementById("formSubmit").textContent = "Save changes";
   updateMarginPreview();
   showTab("products");
-  document.getElementById("addForm").scrollIntoView({ behavior: "smooth" });
+  const formEl = document.getElementById("addForm");
+  if (formEl.scrollIntoView) formEl.scrollIntoView({ behavior: "smooth" });
 }
 function delProduct(id) {
   const p = products.find((x) => x.id === id); if (!p) return;
@@ -190,7 +191,7 @@ function exportProductsCSV() {
 function detectSupplier(url) {
   const u = url.toLowerCase();
   if (u.includes("zendrop")) return "Zendrop";
-  if (u.includes("cjdropshipping") || u.includes("cjdropship")) return "CJ Dropshipping";
+  if (u.includes("cj.") || u.includes("cj-") || u.includes("/cj/")) return "CJ";
   if (u.includes("spocket")) return "Spocket";
   if (u.includes("baapstore")) return "BaapStore";
   if (u.includes("deodap")) return "Deodap";
