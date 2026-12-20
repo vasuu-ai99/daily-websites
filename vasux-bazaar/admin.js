@@ -191,7 +191,9 @@ function exportProductsCSV() {
 function detectSupplier(url) {
   const u = url.toLowerCase();
   if (u.includes("zendrop")) return "Zendrop";
-  if (u.includes("cj.") || u.includes("cj-") || u.includes("/cj/")) return "CJ";
+  let host = "";
+  try { host = new URL(url).hostname.toLowerCase(); } catch (e) { host = u; }
+  if (/(^|\.)cj/.test(host)) return "CJ";
   if (u.includes("spocket")) return "Spocket";
   if (u.includes("baapstore")) return "BaapStore";
   if (u.includes("deodap")) return "Deodap";
