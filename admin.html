@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Seller Dashboard — Zelora</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="Zelora seller dashboard. Manage catalogue, import products, fulfil orders.">
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+</head>
+<body>
+<header class="header"><div class="container">
+  <a class="logo" href="index.html"><img src="logo.svg" alt="Zelora" class="logoimg"><span style="font-size:14px;color:var(--muted)">Seller Dashboard</span></a>
+  <nav class="navlinks"><a href="index.html">View store</a><button class="linklike" onclick="adminLogout()">Logout</button></nav>
+</div></header>
+
+<main class="container page" id="loginBox" style="max-width:440px">
+  <div class="panel">
+    <h2>Seller login</h2>
+    <p style="color:var(--muted);margin-bottom:14px">Login with your Supabase store-owner account (email + password). If Supabase is not connected yet, the demo passcode still works.</p>
+    <label>Admin email</label>
+    <input id="adminEmail" type="email" placeholder="you@example.com" style="margin-bottom:12px">
+    <label>Password / Passcode</label>
+    <input id="adminPass" type="password" placeholder="Password (or demo passcode)" style="margin-bottom:12px">
+    <button class="btn block" onclick="adminLogin()">Login to dashboard</button>
+    <p id="loginErr" style="color:#B42318;font-weight:600;margin-top:10px"></p>
+  </div>
+</main>
+
+<main class="container page" id="dashBox" style="display:none">
+  <h1>Seller Dashboard</h1>
+  <p class="sub">Manage your catalogue, import products and fulfil orders.</p>
+  <div class="adminstat">
+    <div class="statcard"><strong id="statProducts">0</strong><span>Products listed</span></div>
+    <div class="statcard"><strong id="statOrders">0</strong><span>Total orders</span></div>
+    <div class="statcard"><strong id="statRevenue">$0</strong><span>Total revenue</span></div>
+    <div class="statcard"><strong id="statProfit">$0</strong><span>Profit on orders</span></div>
+    <div class="statcard"><strong id="statPending">0</strong><span>Orders to fulfil</span></div>
+  </div>
+
+  <div class="admintabs">
+    <button class="chip active" data-tab="products" onclick="showTab('products')">Products</button>
+    <button class="chip" data-tab="import" onclick="showTab('import')">Import products</button>
+    <button class="chip" data-tab="orders" onclick="showTab('orders')">Orders <span id="ordersBadge"></span></button>
+  </div>
+
+  <div id="tab-products">
+    <div class="panel"><h2 id="formTitle">Add a product</h2>
+      <p style="color:var(--muted);margin-bottom:12px">Only name, category, price, MRP, stock, image and description are saved to Supabase. Brand, supplier, cost, rating, reviews and badge are local notes only.</p>
+      <form id="addForm" class="formgrid">
+        <input type="hidden" id="nId" value="">
+        <div><label>Name</label><input id="nName" required placeholder="Product name"></div>
+        <div><label>Brand</label><input id="nBrand" required placeholder="Brand"></div>
+        <div><label>Category</label><select id="nCat"><option>Smart Gadgets</option><option>Audio &amp; Wearables</option><option>Home Tech</option></select></div>
+        <div><label>Supplier — local note only, not saved to database</label><select id="nSupplier"></select></div>
+        <div><label>Selling price ($)</label><input id="nPrice" type="number" min="1" step="0.01" required placeholder="59"></div>
+        <div><label>Supplier cost ($) — local note only, not saved to database</label><input id="nCost" type="number" min="0" step="0.01" required placeholder="32"></div>
+        <div><label>MRP ($)</label><input id="nMrp" type="number" min="1" step="0.01" required placeholder="119"></div>
+        <div><label>Stock status</label><select id="nStock"><option>In stock</option><option>Low stock</option><option>Out of stock</option></select></div>
+        <div><label>Rating (0 to 5)</label><input id="nRating" type="number" step="0.1" min="0" max="5" value="4.5"></div>
+        <div><label>Reviews</label><input id="nReviews" type="number" min="0" value="10"></div>
+        <div><label>Badge (optional)</label><input id="nBadge" placeholder="Bestseller / Viral on TikTok"></div>
+        <div class="full"><label>Image URL</label><input id="nImg" placeholder="https://images.unsplash.com/... (leave blank for a placeholder image)"></div>
+        <div class="full"><label>Description</label><textarea id="nDesc" rows="2" placeholder="Short product description"></textarea></div>
+        <div class="full"><p id="marginPreview" style="font-weight:700"></p></div>
+        <div class="full"><button class="btn" type="submit" id="formSubmit">Add product</button> <button class="btn ghost" type="button" onclick="resetForm()">Cancel edit</button></div>
+      </form>
+    </div>
+
+    <div class="panel"><h2>Products <span style="color:var(--muted);font-size:14px" id="prodCount"></span></h2>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px">
+        <input id="prodSearch" placeholder="Search products..." style="max-width:280px" oninput="renderProducts()">
+        <select id="supFilter" style="width:auto" onchange="renderProducts()"><option value="">All suppliers</option></select>
+        <button class="iconbtn" onclick="exportProductsCSV()">Export catalogue CSV</button>
+        <button class="iconbtn danger" onclick="resetCatalogue()">Reset to default catalogue</button>
+      </div>
+      <div style="overflow-x:auto"><table class="admintable"><thead><tr><th></th><th>Product</th><th>Supplier</th><th>Sell / Cost</th><th>Profit</th><th>Stock</th><th>Actions</th></tr></thead><tbody id="prodRows"></tbody></table></div>
+    </div>
+  </div>
+
+  <div id="tab-import" style="display:none">
+    <div class="panel"><h2>Import from a product link</h2>
+      <p style="color:var(--muted);margin-bottom:12px">Paste a product link from Zendrop, CJ, Spocket, AliExpress, BaapStore or Deodap. The supplier is detected from the link and the product name is taken from the link; fill in the price and cost, then add it.</p>
+      <div class="formgrid">
+        <div class="full"><label>Product link</label><input id="urlInput" placeholder="https://www.zendrop.com/... or a CJ product link"></div>
+        <div class="full"><button class="btn" onclick="importFromURL()">Use this link</button> <span id="urlMsg" style="color:var(--muted)"></span></div>
+      </div>
+    </div>
+    <div class="panel"><h2>Bulk import — CSV</h2>
+      <p style="color:var(--muted);margin-bottom:12px">One product per line. Columns: <code>name, brand, category, price, mrp, cost, supplier, stock, image URL, description, badge</code>. First line may be a header row (it is skipped if it starts with "name").</p>
+      <textarea id="csvInput" rows="8" placeholder="PocketBeam Mini Projector 1080p, PocketBeam, Smart Gadgets, 59, 119, 32, Zendrop, In stock, https://images.unsplash.com/..., Cinema in your pocket., Viral on TikTok"></textarea>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
+        <button class="btn" onclick="importCSV()">Import CSV</button>
+        <label class="btn ghost" style="cursor:pointer">Upload CSV file<input type="file" id="csvFile" accept=".csv,text/csv" style="display:none" onchange="uploadCSV(this)"></label>
+        <button class="iconbtn" onclick="downloadTemplate()">Download CSV template</button>
+      </div>
+      <p id="csvMsg" style="margin-top:12px;font-weight:600"></p>
+    </div>
+  </div>
+
+  <div id="tab-orders" style="display:none">
+    <div class="panel"><h2>Orders <span style="color:var(--muted);font-size:14px" id="orderCount"></span></h2>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px">
+        <select id="statusFilter" style="width:auto" onchange="renderOrders()"><option value="">All statuses</option><option>Pending</option><option>Processing</option><option>Shipped</option><option>Delivered</option></select>
+        <button class="iconbtn" onclick="exportOrdersCSV()">Export orders CSV</button>
+      </div>
+      <div id="orderRows"></div>
+    </div>
+  </div>
+</main>
+
+<footer class="footer"><div class="container">
+  <div><h3><img src="logo-light.svg" alt="Zelora" class="logoimg" style="height:32px"></h3><p>Seller dashboard. Internal use only.</p></div>
+  <div><h4>Links</h4><a href="index.html">Storefront</a><a href="https://vasux.in">Vasux.in</a></div>
+</div>
+<div class="copybar"><div class="container"><span>©2026 Vasux.in</span></div></div></footer>
+<a class="vasux-badge" href="https://vasux.in" target="_blank" rel="noopener">Crafted by vasux.in</a>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="supabase.js"></script>
+<script src="data.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>
