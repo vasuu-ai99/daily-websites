@@ -228,6 +228,22 @@
   transform-origin: left center;
 }
 
+@media (max-width: 767px) {
+  /* Mobile is strictly stacked: no absolute layer may sit over text or
+     photos. The giant background word and the sticky story glass are
+     desktop-only; on phones every block owns its own space. */
+  .bg-word-mask {
+    display: none !important;
+  }
+  html,
+  body {
+    overflow-x: clip;
+  }
+  img {
+    max-width: 100%;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-float-cup,
   .animate-float-shadow,

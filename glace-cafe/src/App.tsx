@@ -253,13 +253,13 @@ export default function App() {
       </header>
 
       {/* ============ HERO (100dvh) ============ */}
-      <main id="home" className="relative z-10 flex min-h-[calc(100dvh-52px)] w-full max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-14 py-1 flex-col justify-center">
+      <main id="home" className="relative z-10 flex min-h-0 md:min-h-[calc(100dvh-52px)] w-full max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-14 pt-6 pb-4 md:py-1 flex-col justify-start md:justify-center">
         <div className="grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-y-2 md:gap-y-0 md:gap-x-4 lg:gap-x-10 w-full">
           {/* CENTER CUP */}
           <div className="order-1 md:order-2 flex flex-col items-center justify-center relative py-2 md:py-0">
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-[1] bg-word-mask px-6 overflow-visible flex items-center justify-center"
+              className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-[1] bg-word-mask px-6 overflow-visible hidden md:flex items-center justify-center"
             >
               <span
                 key={`bg-${currentDrink.id}-${cycleKey}`}
@@ -280,7 +280,7 @@ export default function App() {
             />
 
             <div className="relative z-10 flex flex-col items-center justify-center">
-              <div className="relative w-[168px] h-[248px] sm:w-[195px] sm:h-[288px] md:w-[180px] md:h-[min(42vh,272px)] lg:w-[255px] lg:h-[min(50vh,388px)] xl:w-[295px] xl:h-[min(54vh,430px)] flex items-center justify-center">
+              <div className="relative w-[150px] h-[222px] sm:w-[195px] sm:h-[288px] md:w-[180px] md:h-[min(42vh,272px)] lg:w-[255px] lg:h-[min(50vh,388px)] xl:w-[295px] xl:h-[min(54vh,430px)] flex items-center justify-center">
                 <FloatingIngredients
                   key={`ing-${currentDrink.id}-${cycleKey}`}
                   drinkId={currentDrink.id}
@@ -448,11 +448,11 @@ export default function App() {
         </Reveal>
 
         <div className="mt-8 grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-12 items-start">
-          {/* Sticky glass — stays pinned while the steps scroll past.
-              Works only because no ancestor has overflow hidden/auto;
-              see the overflow-x: clip note in index.css. */}
-          <div className="sticky top-[52px] md:top-0 z-10 h-[52vh] md:h-[100dvh] self-start flex flex-col items-center justify-center overflow-visible">
-            <div className="relative w-[180px] h-[272px] sm:w-[215px] sm:h-[320px] lg:w-[280px] lg:h-[420px] flex items-center justify-center shrink-0">
+          {/* Sticky glass on desktop only. On mobile it is a normal stacked
+              block: a sticky glass would pin over the steps as they scroll
+              past and overlap their photos, titles and prices. */}
+          <div className="static md:sticky md:top-0 z-10 h-auto md:h-[100dvh] self-start flex flex-col items-center justify-center overflow-visible py-4 md:py-0 mb-2 md:mb-0">
+            <div className="relative w-[160px] h-[242px] sm:w-[215px] sm:h-[320px] lg:w-[280px] lg:h-[420px] flex items-center justify-center shrink-0">
               <div
                 aria-hidden="true"
                 className="pointer-events-none absolute w-[220px] h-[220px] lg:w-[360px] lg:h-[360px] rounded-full blur-[72px] transition-colors duration-1000 ease-out"
@@ -493,7 +493,7 @@ export default function App() {
                   stepRefs.current[i] = el;
                 }}
                 data-step={i}
-                className="min-h-[68vh] md:min-h-[78vh] flex flex-col justify-center border-t border-[#F5EFE6]/10 first:border-t-0 py-8"
+                className="min-h-[52vh] md:min-h-[78vh] flex flex-col justify-center border-t border-[#F5EFE6]/10 first:border-t-0 py-8"
               >
                 <Reveal>
                   <span className="font-display text-5xl md:text-6xl" style={{ color: drink.accentHex }}>
