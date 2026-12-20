@@ -37,6 +37,14 @@ export default defineConfig(() => {
       dedupe: ['react', 'react-dom'],
       alias: {
         '@': path.resolve(__dirname, '.'),
+        // Preact swap for the Vercel direct-upload deploy: the connector's
+        // upload path caps each file at ~128KB of JSON, and the React 19
+        // bundle (react-dom alone is ~130KB minified) cannot be uploaded.
+        // Preact/compat is API-compatible for this app (hooks + JSX only).
+        react: 'preact/compat',
+        'react-dom': 'preact/compat',
+        'react-dom/client': 'preact/compat',
+        'react/jsx-runtime': 'preact/jsx-runtime',
       },
     },
     server: {

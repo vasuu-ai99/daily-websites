@@ -19,6 +19,8 @@ export interface DrinkItem {
   bgWordFill: string;
   thumbnailBg: string;
   objectPosition?: string;
+  photo: string;
+  price: string;
 }
 
 export const DRINKS: DrinkItem[] = [
@@ -42,6 +44,8 @@ export const DRINKS: DrinkItem[] = [
     bgWordFill: 'rgba(245, 239, 230, 0.032)',
     thumbnailBg: '#19120D',
     objectPosition: 'center 52%',
+    photo: IMAGES.latte_photo,
+    price: '₹240',
   },
   {
     id: 'iced-mocha',
@@ -63,6 +67,8 @@ export const DRINKS: DrinkItem[] = [
     bgWordFill: 'rgba(225, 195, 170, 0.03)',
     thumbnailBg: '#160E09',
     objectPosition: 'center 46%',
+    photo: IMAGES.mocha_photo,
+    price: '₹280',
   },
   {
     id: 'iced-matcha',
@@ -84,6 +90,8 @@ export const DRINKS: DrinkItem[] = [
     bgWordFill: 'rgba(195, 222, 180, 0.03)',
     thumbnailBg: '#0E140B',
     objectPosition: 'center 46%',
+    photo: IMAGES.matcha_photo,
+    price: '₹260',
   },
   {
     id: 'iced-tea',
@@ -105,5 +113,7 @@ export const DRINKS: DrinkItem[] = [
     bgWordFill: 'rgba(240, 206, 148, 0.032)',
     thumbnailBg: '#191008',
     objectPosition: 'center 50%',
+    photo: IMAGES.tea_photo,
+    price: '₹220',
   },
 ];
