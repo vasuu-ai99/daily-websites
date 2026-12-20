@@ -34,7 +34,7 @@ function renderSummary() {
      <div class="totalrow big"><span>To pay</span><span>${zlUsd(total)}</span></div>`;
 }
 
-function placeOrder() {
+async function placeOrder() {
   const cart = zlGetCart();
   if (!cart.length) { alert("Your cart is empty."); return; }
   const form = document.getElementById("checkoutForm");
@@ -57,8 +57,13 @@ function placeOrder() {
       state: document.getElementById("fState").value.trim()
     }
   };
+  // Real order first: Supabase orders + order_items + customers. Falls back to localStorage.
+  try {
+    const ok = await zlInitSupabase();
+    if (ok) await zlSbCreateOrder(order);
+  } catch (e) { /* local fallback below */ }
   const orders = zlGetOrders();
-  orders.unshift(order);
+  if (!orders.find((o) => o.id === order.id)) orders.unshift(order);
   zlSaveOrders(orders);
   zlSaveCart([]);
   document.getElementById("checkoutPage").style.display = "none";
@@ -68,8 +73,15 @@ function placeOrder() {
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
-document.addEventListener("DOMContentLoaded", () => {
+document.addEventListener("DOMContentLoaded", async () => {
   renderSummary();
+  try {
+    const ok = await zlInitSupabase();
+    if (ok) {
+      const remote = await zlSbFetchProducts();
+      if (remote && remote.length) { products = remote; zlSaveProducts(products); renderSummary(); }
+    }
+  } catch (e) {}
   const u = zlGetUser();
   if (u) { document.getElementById("fName").value = u.name; document.getElementById("fEmail").value = u.email; }
 });

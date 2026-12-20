@@ -129,6 +129,8 @@
     <div><label>Password</label><input id="authPass" type="password" placeholder="Password" required autocomplete="current-password"></div>
     <button class="btn block" type="submit">Continue</button>
   </form>
+  <p class="switch"><button class="linklike" type="button" id="forgotLink" onclick="sendPasswordReset()">Forgot password?</button></p>
+  <p class="switch" id="authMsg" style="color:var(--green);font-weight:600"></p>
   <p class="switch" id="authSwitch"></p>
 </div></div>
 
@@ -143,6 +145,8 @@
   </div>
 </aside>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="supabase.js"></script>
 <script src="data.js"></script>
 <script src="app.js"></script>
 </body>

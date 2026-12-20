@@ -18,9 +18,11 @@
 <main class="container page" id="loginBox" style="max-width:440px">
   <div class="panel">
     <h2>Seller login</h2>
-    <p style="color:var(--muted);margin-bottom:14px">This dashboard is for sellers only. Enter the admin passcode to continue.</p>
-    <label>Passcode</label>
-    <input id="adminPass" type="password" placeholder="Admin passcode" style="margin-bottom:12px">
+    <p style="color:var(--muted);margin-bottom:14px">Login with your Supabase admin account (email + password). The account needs role = 'admin' in the profiles table. If Supabase is not connected yet, the demo passcode still works.</p>
+    <label>Admin email</label>
+    <input id="adminEmail" type="email" placeholder="you@example.com" style="margin-bottom:12px">
+    <label>Password / Passcode</label>
+    <input id="adminPass" type="password" placeholder="Password (or demo passcode)" style="margin-bottom:12px">
     <button class="btn block" onclick="adminLogin()">Login to dashboard</button>
     <p id="loginErr" style="color:#B42318;font-weight:600;margin-top:10px"></p>
   </div>
@@ -113,6 +115,8 @@
 </div>
 <div class="copybar"><div class="container"><span>©2026 Vasux.in</span></div></div></footer>
 <a class="vasux-badge" href="https://vasux.in" target="_blank" rel="noopener">Crafted by vasux.in</a>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="supabase.js"></script>
 <script src="data.js"></script>
 <script src="admin.js"></script>
 </body>

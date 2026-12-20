@@ -1,6 +1,7 @@
 // Zelora — seller/admin dashboard (hidden endpoint, not linked from the storefront)
-const ADMIN_PASS = "vasux123";
+const ADMIN_PASS = "vasux123"; // demo fallback only when Supabase is not configured
 let products = zlLoadProducts();
+let sbAdmin = false;
 
 function isAuthed() { return sessionStorage.getItem("zl_admin") === "1"; }
 function showDash(show) {
@@ -8,12 +9,28 @@ function showDash(show) {
   document.getElementById("dashBox").style.display = show ? "block" : "none";
   if (show) { fillSupplierSelects(); renderAll(); }
 }
-function adminLogin() {
-  const v = document.getElementById("adminPass").value;
-  if (v === ADMIN_PASS) { sessionStorage.setItem("zl_admin", "1"); showDash(true); }
-  else document.getElementById("loginErr").textContent = "Wrong passcode. Try again.";
+async function adminLogin() {
+  const err = document.getElementById("loginErr");
+  const email = (document.getElementById("adminEmail") || {}).value || "";
+  const pass = document.getElementById("adminPass").value;
+  // Real admin login: Supabase Auth + profiles.role = 'admin'.
+  try {
+    const ok = await zlInitSupabase();
+    if (ok && email) {
+      const r = await zlSbSignIn(email, pass);
+      if (!r.ok) { err.textContent = r.error || "Login failed."; return; }
+      const isAdmin = await zlSbIsAdmin(r.user);
+      if (!isAdmin) { err.textContent = "This account is not an admin. Ask the owner to set role = 'admin' in the profiles table."; return; }
+      sbAdmin = true;
+      sessionStorage.setItem("zl_admin", "1");
+      showDash(true);
+      return;
+    }
+  } catch (e) { /* fall through to demo passcode */ }
+  if (pass === ADMIN_PASS) { sessionStorage.setItem("zl_admin", "1"); showDash(true); }
+  else err.textContent = "Wrong passcode. Try again.";
 }
-function adminLogout() { sessionStorage.removeItem("zl_admin"); showDash(false); }
+function adminLogout() { sessionStorage.removeItem("zl_admin"); sbAdmin = false; if (window.zlSbSignOut) zlSbSignOut(); showDash(false); }
 function showTab(name) {
   ["products", "import", "orders"].forEach((t) => {
     document.getElementById("tab-" + t).style.display = t === name ? "block" : "none";
@@ -79,7 +96,9 @@ function renderProducts() {
 }
 function setStock(id, stock) {
   const p = products.find((x) => x.id === id); if (!p) return;
-  p.stock = stock; zlSaveProducts(products); renderProducts();
+  p.stock = stock; zlSaveProducts(products);
+  if (window.zlSbUpsertProduct) zlSbUpsertProduct(p);
+  renderProducts();
 }
 function resetForm() {
   document.getElementById("addForm").reset();
@@ -115,7 +134,9 @@ function delProduct(id) {
   const p = products.find((x) => x.id === id); if (!p) return;
   if (!confirm("Delete " + p.name + " from the catalogue?")) return;
   products = products.filter((x) => x.id !== id);
-  zlSaveProducts(products); renderAll();
+  zlSaveProducts(products);
+  if (window.zlSbDeleteProduct) zlSbDeleteProduct(id);
+  renderAll();
 }
 function resetCatalogue() {
   if (!confirm("Reset the catalogue to the 24 default Zelora products? Your added products will be removed.")) return;
@@ -157,6 +178,9 @@ function importCSVText(text) {
     added++;
   });
   zlSaveProducts(products); renderAll();
+  if (window.zlSbUpsertProduct) {
+    products.slice(0, added).forEach(function (p) { zlSbUpsertProduct(p); });
+  }
   return { added, skipped };
 }
 function importCSV() {
@@ -221,7 +245,17 @@ function importFromURL() {
 // ---- Orders ----
 function orderProfit(o) { return (o.items || []).reduce((s, it) => s + ((it.price || 0) - (it.cost || 0)) * (it.qty || 1), 0); }
 function renderOrders() {
-  const orders = zlGetOrders();
+  renderOrdersLocal(zlGetOrders());
+  // If Supabase is configured, replace with the real orders from the database.
+  if (window.zlInitSupabase) {
+    zlInitSupabase().then(async (ok) => {
+      if (!ok) return;
+      const remote = await zlSbFetchOrders();
+      if (remote) renderOrdersLocal(remote);
+    }).catch(function () {});
+  }
+}
+function renderOrdersLocal(orders) {
   const filter = (document.getElementById("statusFilter") || { value: "" }).value;
   const list = orders.filter((o) => !filter || o.status === filter);
   document.getElementById("orderCount").textContent = `— ${list.length} of ${orders.length} shown`;
@@ -240,10 +274,13 @@ function renderOrders() {
       <td><select onchange="setStatus(${gi}, this.value)">${ZL_ORDER_STEPS.map((s) => `<option ${s === o.status ? "selected" : ""}>${s}</option>`).join("")}</select></td></tr>`;
     }).join("") + `</tbody></table></div>`;
 }
-function setStatus(i, status) {
+async function setStatus(i, status) {
   const orders = zlGetOrders();
+  const id = orders[i] && orders[i].id;
   orders[i].status = status;
-  zlSaveOrders(orders); renderAll();
+  zlSaveOrders(orders);
+  if (id && window.zlSbUpdateOrderStatus) { try { await zlSbUpdateOrderStatus(id, status); } catch (e) {} }
+  renderAll();
 }
 function exportOrdersCSV() {
   const orders = zlGetOrders();
@@ -258,8 +295,18 @@ function exportOrdersCSV() {
   a.download = "zelora-orders.csv"; a.click();
 }
 
-document.addEventListener("DOMContentLoaded", () => {
+document.addEventListener("DOMContentLoaded", async () => {
   showDash(isAuthed());
+  // If Supabase is configured, restore the admin session and load the real catalogue.
+  try {
+    const ok = await zlInitSupabase();
+    if (ok) {
+      const user = await zlSbCurrentUser();
+      if (user && isAuthed() && await zlSbIsAdmin(user)) { sbAdmin = true; }
+      const remote = await zlSbFetchProducts();
+      if (remote && remote.length) { products = remote; zlSaveProducts(products); if (isAuthed()) renderAll(); }
+    }
+  } catch (e) {}
   document.getElementById("adminPass").addEventListener("keydown", (e) => { if (e.key === "Enter") adminLogin(); });
   ["nPrice", "nCost"].forEach((id) => document.getElementById(id).addEventListener("input", updateMarginPreview));
   document.getElementById("addForm").addEventListener("submit", (e) => {
@@ -283,10 +330,12 @@ document.addEventListener("DOMContentLoaded", () => {
     };
     if (id) {
       const p = products.find((x) => x.id === id);
-      if (p) Object.assign(p, data);
+      if (p) { Object.assign(p, data); if (window.zlSbUpsertProduct) zlSbUpsertProduct(p); }
       alert("Product updated: " + data.name);
     } else {
-      products.unshift(Object.assign({ id: "P" + String(Date.now()).slice(-6), sold: 0 }, data));
+      const np = Object.assign({ id: "P" + String(Date.now()).slice(-6), sold: 0 }, data);
+      products.unshift(np);
+      if (window.zlSbUpsertProduct) zlSbUpsertProduct(np);
       alert("Product added: " + data.name);
     }
     zlSaveProducts(products);

@@ -149,17 +149,39 @@ function openAuth(mode) {
   $("#authTitle").textContent = authMode === "login" ? "Welcome back" : "Create your account";
   $("#authSub").textContent = authMode === "login" ? "Login to track orders and checkout faster." : "One account for shopping, orders and tracking.";
   $("#nameField").style.display = authMode === "signup" ? "block" : "none";
+  const fl = $("#forgotLink"); if (fl) fl.style.display = authMode === "login" ? "inline" : "none";
+  const am = $("#authMsg"); if (am) am.textContent = "";
   $("#authSwitch").innerHTML = authMode === "login"
     ? `New to Zelora? <button class="linklike" type="button" onclick="openAuth('signup')">Create account</button>`
     : `Already have an account? <button class="linklike" type="button" onclick="openAuth('login')">Login</button>`;
   $("#authModal").classList.add("open");
 }
 function closeAuth() { $("#authModal").classList.remove("open"); }
-function submitAuth(e) {
+async function submitAuth(e) {
   e.preventDefault();
   const name = $("#authName").value.trim();
   const email = $("#authEmail").value.trim();
   const pass = $("#authPass").value;
+  // Real auth first: Supabase Auth (email + password). Falls back to the old
+  // local demo accounts only when Supabase is not configured.
+  const sbReady = await zlInitSupabase();
+  if (sbReady) {
+    if (authMode === "signup") {
+      if (!name || pass.length < 6) { toast("Enter your name and a password of 6 plus characters"); return; }
+      const r = await zlSbSignUp(email, pass, name);
+      if (!r.ok) { toast(r.error || "Signup failed"); return; }
+      zlSetUser({ name, email });
+      toast(r.needsConfirm ? "Account created. Check your email to confirm, then login." : "Account created. Welcome, " + name);
+    } else {
+      const r = await zlSbSignIn(email, pass);
+      if (!r.ok) { toast(r.error || "Wrong email or password"); return; }
+      const nm = (r.user && r.user.user_metadata && r.user.user_metadata.name) || email.split("@")[0];
+      zlSetUser({ name: nm, email });
+      toast("Welcome back, " + nm);
+    }
+    closeAuth(); renderUser();
+    return;
+  }
   if (authMode === "signup") {
     if (!name || pass.length < 4) { toast("Enter your name and a password of 4 plus characters"); return; }
     const users = JSON.parse(localStorage.getItem("zl_users") || "[]");
@@ -174,7 +196,18 @@ function submitAuth(e) {
   }
   closeAuth(); renderUser();
 }
-function logout() { zlSetUser(null); renderUser(); toast("Logged out"); }
+function logout() { zlSetUser(null); if (window.zlSbSignOut) zlSbSignOut(); renderUser(); toast("Logged out"); }
+async function sendPasswordReset() {
+  const email = $("#authEmail").value.trim();
+  const msg = $("#authMsg");
+  if (!email) { toast("Enter your email first, then tap Forgot password"); return; }
+  const ok = await zlInitSupabase();
+  if (!ok) { toast("Password reset needs Supabase connected. Ask the store owner to connect it."); return; }
+  const r = await zlSbResetPassword(email);
+  if (!r.ok) { toast(r.error || "Could not send reset email"); return; }
+  msg.textContent = "Reset link sent to " + email + ". Check your inbox (and spam).";
+  toast("Password reset link sent");
+}
 function renderUser() {
   const u = zlGetUser();
   $("#userArea").innerHTML = u
@@ -190,8 +223,27 @@ function toast(msg) {
 }
 
 // Wire up
-document.addEventListener("DOMContentLoaded", () => {
+document.addEventListener("DOMContentLoaded", async () => {
   renderCats(); renderDeals(); renderGrid(); renderCartCount(); renderUser();
+  // Supabase: load the real catalogue, then re-render. Falls back to the
+  // local demo catalogue when Supabase is not configured.
+  try {
+    const ok = await zlInitSupabase();
+    if (ok) {
+      const remote = await zlSbFetchProducts();
+      if (remote && remote.length) {
+        products = remote;
+        zlSaveProducts(products);
+        renderCats(); renderDeals(); renderGrid();
+      }
+      const user = await zlSbCurrentUser();
+      if (user && !zlGetUser()) {
+        const nm = (user.user_metadata && user.user_metadata.name) || user.email.split("@")[0];
+        zlSetUser({ name: nm, email: user.email });
+        renderUser();
+      }
+    }
+  } catch (e) { /* demo mode: local catalogue stays */ }
   $("#searchInput").addEventListener("input", (e) => { state.q = e.target.value.trim(); renderGrid(); });
   $("#sortSel").addEventListener("change", (e) => { state.sort = e.target.value; renderGrid(); });
   $("#priceSel").addEventListener("change", (e) => { state.maxPrice = Number(e.target.value); renderGrid(); });

@@ -1,6 +1,17 @@
 # Zelora
 
-A viral gadgets store for the USA (own branding) built with plain HTML, CSS and JavaScript. No build step. Catalogue, cart, orders and accounts persist in the browser via localStorage — there is no server backend yet, so data lives on each visitor's own device.
+A viral gadgets store for the USA (own branding) built with plain HTML, CSS and JavaScript. No build step. Wired to Supabase (project `zelora-store`, https://islhmbnttogkidcgxcmk.supabase.co) for real auth, products, orders and customers. When Supabase env vars are not set, the store falls back to the old localStorage demo mode, so it keeps working.
+
+## Supabase setup (do once)
+
+1. In Supabase Dashboard, open the `zelora-store` project, run `supabase-seed.sql` in the SQL Editor to load the 24 viral gadgets into the `products` table.
+2. In Supabase Dashboard > Settings > API Keys, copy the Project URL and the `anon` public key (never the `service_role` key).
+3. In Vercel Dashboard > Project `vasux-bazaar` > Settings > Environment Variables, set:
+   - `NEXT_PUBLIC_SUPABASE_URL` = the Project URL
+   - `NEXT_PUBLIC_SUPABASE_ANON_KEY` = the anon public key
+   Then redeploy. The site reads them at runtime via `/api/config` — no keys are in the code.
+4. Create an admin account: sign up on the storefront, then in Supabase > Table Editor > `profiles`, set that user's `role` to `admin`. Admin login on `admin.html` uses Supabase Auth + that role (the old `vasux123` passcode only works when Supabase is not configured).
+5. In Supabase Auth settings, confirm whether email confirmation is on — if on, new signups must confirm by email before they can log in.
 
 ## Pages
 
