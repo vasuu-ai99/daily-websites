@@ -3,13 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Checkout — Vasux Bazaar</title>
+<title>Checkout — Zelora</title>
 <link rel="stylesheet" href="styles.css">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
 </head>
 <body>
-<div class="topbar"><div class="container"><span>Secure checkout</span><span>UPI and COD accepted</span></div></div>
+<div class="topbar"><div class="container"><span>Secure checkout</span><span>Cards and PayPal accepted</span></div></div>
 <header class="header"><div class="container">
-  <a class="logo" href="index.html">Vasux<span>Bazaar</span></a>
+  <a class="logo" href="index.html"><img src="logo.svg" alt="Zelora" class="logoimg"></a>
   <nav class="navlinks"><a href="index.html">Continue shopping</a><a href="orders.html">My Orders</a></nav>
 </div></header>
 
@@ -21,19 +22,29 @@
       <div class="panel"><h2>Delivery address</h2>
         <form id="checkoutForm" class="formgrid">
           <div><label>Full name</label><input id="fName" required placeholder="Your full name"></div>
-          <div><label>Phone</label><input id="fPhone" required pattern="[0-9]{10}" placeholder="10 digit mobile number"></div>
+          <div><label>Email</label><input id="fEmail" type="email" required placeholder="you@example.com" autocomplete="email"></div>
+          <div><label>Phone</label><input id="fPhone" required placeholder="(555) 123-4567"></div>
           <div class="full"><label>Address</label><input id="fAddr" required placeholder="House no, street, area"></div>
           <div><label>City</label><input id="fCity" required placeholder="City"></div>
-          <div><label>PIN code</label><input id="fPin" required pattern="[0-9]{6}" placeholder="6 digit PIN"></div>
+          <div><label>ZIP code</label><input id="fPin" required pattern="[0-9]{5}" placeholder="5 digit ZIP"></div>
           <div><label>State</label><input id="fState" required placeholder="State"></div>
           <div><label>Landmark (optional)</label><input id="fLand" placeholder="Near..."></div>
         </form>
       </div>
       <div class="panel"><h2>Payment method</h2>
-        <div class="payopt sel" data-pay="UPI" onclick="pickPay(this)"><input type="radio" name="pay" checked><div><b>UPI</b><small>Pay with any UPI app. Demo only, no money moves.</small></div></div>
-        <div id="upiBox"><label>UPI ID (optional)</label><input id="fUpi" placeholder="name@upi"></div>
-        <div class="payopt" data-pay="COD" onclick="pickPay(this)"><input type="radio" name="pay"><div><b>Cash on Delivery</b><small>Pay in cash or UPI when the order arrives.</small></div></div>
-        <div class="payopt" data-pay="Card" onclick="pickPay(this)"><input type="radio" name="pay"><div><b>Card</b><small>Credit or debit card. Demo only.</small></div></div>
+        <div class="payopt sel" data-pay="Card" onclick="pickPay(this)"><input type="radio" name="pay" checked><div><b>Card</b><small>Credit or debit card. Demo only, no money moves.</small></div></div>
+        <div class="payopt" data-pay="UPI" onclick="pickPay(this)"><input type="radio" name="pay"><div><b>UPI</b><small>Pay with any UPI app. Demo only.</small></div></div>
+        <div class="payopt" data-pay="PayPal" onclick="pickPay(this)"><input type="radio" name="pay"><div><b>PayPal</b><small>Pay with your PayPal account. Demo only.</small></div></div>
+        <div class="payopt" data-pay="COD" onclick="pickPay(this)"><input type="radio" name="pay"><div><b>Cash on Delivery</b><small>Pay in cash when the order arrives.</small></div></div>
+        <div id="cardFields" class="formgrid" style="margin-top:4px">
+          <div><label>Card number</label><input id="fCardNo" inputmode="numeric" placeholder="4242 4242 4242 4242" maxlength="19"></div>
+          <div><label>Name on card</label><input id="fCardName" placeholder="Name on card"></div>
+          <div><label>Expiry (MM/YY)</label><input id="fCardExp" placeholder="12/28" maxlength="5"></div>
+          <div><label>CVV</label><input id="fCardCvv" inputmode="numeric" placeholder="123" maxlength="4"></div>
+        </div>
+        <div id="upiFields" class="formgrid" style="margin-top:4px;display:none">
+          <div class="full"><label>UPI ID</label><input id="fUpi" placeholder="yourname@okhdfcbank"></div>
+        </div>
       </div>
     </div>
     <div class="panel"><h2>Order summary</h2><div id="summaryItems"></div><div id="summaryTotals"></div>
@@ -55,11 +66,11 @@
 </main>
 
 <footer class="footer"><div class="container">
-  <div><h3>Vasux<span style="color:var(--accent)">Bazaar</span></h3><p>Everything you need. One bazaar.</p></div>
+  <div><h3><img src="logo-light.svg" alt="Zelora" class="logoimg" style="height:32px"></h3><p>Everything you need. One marketplace.</p></div>
   <div><h4>Shop</h4><a href="index.html">All products</a><a href="orders.html">Track my order</a></div>
   <div><h4>Help</h4><a href="orders.html">My orders</a><a href="https://vasux.in">About Vasux</a></div>
 </div>
-<div class="copybar"><div class="container"><span>©2026 Vasux.in — Vasux Bazaar is a fictional demo marketplace.</span><span>Contact: thevasu.contact@gmail.com</span></div></div></footer>
+<div class="copybar"><div class="container"><span>©2026 Vasux.in — Zelora is a fictional demo marketplace.</span><span>Contact: thevasu.contact@gmail.com</span></div></div></footer>
 <a class="vasux-badge" href="https://vasux.in" target="_blank" rel="noopener">Crafted by vasux.in</a>
 <script src="data.js"></script>
 <script src="checkout.js"></script>

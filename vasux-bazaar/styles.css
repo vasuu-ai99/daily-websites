@@ -1,4 +1,4 @@
-/* Vasux Bazaar — premium clean marketplace. Palette: warm off-white, deep charcoal, one sharp orange accent. No gradients. */
+/* Zelora — premium clean marketplace. Palette: warm off-white, deep charcoal, one sharp orange accent. No gradients. */
 @import url("https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap");
 
 :root {
@@ -29,7 +29,8 @@ input:focus, select:focus, textarea:focus { border-color: var(--ink); }
 .topbar .container { display: flex; justify-content: space-between; padding-top: 8px; padding-bottom: 8px; }
 .header { background: var(--surface); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 50; }
 .header .container { display: flex; align-items: center; gap: 22px; padding-top: 14px; padding-bottom: 14px; flex-wrap: wrap; }
-.logo { font-family: "Space Grotesk", sans-serif; font-size: 26px; font-weight: 700; letter-spacing: -0.03em; white-space: nowrap; }
+.logo { display: inline-flex; align-items: center; white-space: nowrap; }
+.logoimg { height: 34px; width: auto; }
 .logo span { color: var(--accent); }
 .searchbox { flex: 1; min-width: 220px; display: flex; }
 .searchbox input { border-radius: 10px 0 0 10px; border-right: none; }
@@ -37,7 +38,7 @@ input:focus, select:focus, textarea:focus { border-color: var(--ink); }
 .navlinks { display: flex; gap: 18px; align-items: center; font-weight: 600; font-size: 15px; }
 .navlinks a:hover { color: var(--accent); }
 .cartbtn { position: relative; background: var(--ink); color: #fff; border: none; border-radius: 10px; padding: 10px 16px; font-weight: 700; }
-.cartcount { position: absolute; top: -8px; right: -8px; background: var(--accent); color: #fff; border-radius: 999px; min-width: 22px; height: 22px; font-size: 12px; display: flex; align-items: center; justify-content: center; padding: 0 5px; }
+.cartcount { position: absolute; top: -8px; right: -8px; background: var(--accent); color: #fff; border-radius: 59px; min-width: 22px; height: 22px; font-size: 12px; display: flex; align-items: center; justify-content: center; padding: 0 5px; }
 .userchip { background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 9px 14px; font-weight: 700; }
 .linklike { background: none; border: none; font-weight: 700; font-size: 15px; color: var(--accent); }
 
@@ -75,7 +76,7 @@ input:focus, select:focus, textarea:focus { border-color: var(--ink); }
 .toolbar { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; margin: 26px 0 18px; }
 .toolbar select { width: auto; min-width: 170px; }
 .chiprow { display: flex; gap: 8px; flex-wrap: wrap; }
-.chip { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 8px 16px; font-weight: 600; font-size: 14px; }
+.chip { border: 1px solid var(--line); background: #fff; border-radius: 59px; padding: 8px 16px; font-weight: 600; font-size: 14px; }
 .chip.active { background: var(--ink); color: #fff; border-color: var(--ink); }
 .resultcount { margin-left: auto; color: var(--muted); font-size: 14px; font-weight: 600; }
 
@@ -85,7 +86,7 @@ input:focus, select:focus, textarea:focus { border-color: var(--ink); }
 .card:hover { border-color: var(--ink); }
 .card .thumb { position: relative; }
 .card .thumb img { width: 100%; height: 210px; object-fit: cover; }
-.badge { position: absolute; top: 10px; left: 10px; background: var(--accent); color: #fff; font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; }
+.badge { position: absolute; top: 10px; left: 10px; background: var(--accent); color: #fff; font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 59px; }
 .cardbody { padding: 16px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
 .cardbody .brand { font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
 .cardbody h3 { font-size: 17px; line-height: 1.35; }
@@ -109,7 +110,7 @@ input:focus, select:focus, textarea:focus { border-color: var(--ink); }
 .modalwrap { position: fixed; inset: 0; background: rgba(20, 20, 19, 0.6); display: none; align-items: center; justify-content: center; z-index: 100; padding: 20px; }
 .modalwrap.open { display: flex; }
 .modal { background: #fff; border-radius: 16px; max-width: 860px; width: 100%; max-height: 90vh; overflow: auto; position: relative; }
-.modal .close { position: absolute; top: 12px; right: 12px; background: var(--bg); border: 1px solid var(--line); border-radius: 999px; width: 36px; height: 36px; font-size: 18px; z-index: 2; }
+.modal .close { position: absolute; top: 12px; right: 12px; background: var(--bg); border: 1px solid var(--line); border-radius: 59px; width: 36px; height: 36px; font-size: 18px; z-index: 2; }
 .detailgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; padding: 26px; }
 .detailgrid img { border-radius: 12px; width: 100%; height: 380px; object-fit: cover; }
 .detailgrid h2 { font-size: 26px; margin: 6px 0 10px; }
@@ -155,7 +156,7 @@ input:focus, select:focus, textarea:focus { border-color: var(--ink); }
 .copybar .container { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
 
 /* Vasux credit badge */
-.vasux-badge { position: fixed; right: 16px; bottom: 16px; z-index: 200; background: var(--ink); color: #fff; font-size: 13px; font-weight: 600; padding: 9px 14px; border-radius: 999px; box-shadow: 0 4px 18px rgba(0,0,0,0.25); }
+.vasux-badge { position: fixed; right: 16px; bottom: 16px; z-index: 200; background: var(--ink); color: #fff; font-size: 13px; font-weight: 600; padding: 9px 14px; border-radius: 59px; box-shadow: 0 4px 18px rgba(0,0,0,0.25); }
 .vasux-badge:hover { background: var(--accent); }
 
 /* Checkout / orders pages */
@@ -177,7 +178,7 @@ label { font-size: 13px; font-weight: 700; display: block; margin-bottom: 5px; }
 .success .tick { width: 76px; height: 76px; border-radius: 50%; background: var(--green); color: #fff; font-size: 38px; display: flex; align-items: center; justify-content: center; margin: 0 auto 18px; }
 .ordercard { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; margin-bottom: 16px; }
 .orderhead { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
-.statuspill { background: #FFF1E8; color: var(--accent-dark); font-weight: 700; font-size: 13px; padding: 5px 12px; border-radius: 999px; }
+.statuspill { background: #FFF1E8; color: var(--accent-dark); font-weight: 700; font-size: 13px; padding: 5px 12px; border-radius: 59px; }
 .statuspill.delivered { background: #E6F4EC; color: var(--green); }
 .track { display: flex; margin-top: 16px; }
 .trackstep { flex: 1; text-align: center; font-size: 13px; font-weight: 600; color: var(--muted); position: relative; padding-top: 22px; }
@@ -214,3 +215,19 @@ label { font-size: 13px; font-weight: 700; display: block; margin-bottom: 5px; }
   .grid { grid-template-columns: 1fr; }
   .catgrid { grid-template-columns: 1fr 1fr; }
 }
+
+/* Viral strip */
+.viralstrip { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; margin: 26px 0 0; }
+.viralstrip span { background: var(--ink); color: #fff; font-weight: 700; font-size: 14px; padding: 9px 18px; border-radius: 999px; }
+.viralstrip span:first-child { background: var(--accent); }
+.sold { color: var(--accent-dark); font-weight: 700; font-size: 13px; }
+
+/* Admin tabs, import, reviews */
+.admintabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
+.admintabs .chip { padding: 10px 18px; font-size: 15px; }
+.review { border-top: 1px solid var(--line); padding: 10px 0; }
+.review p { color: var(--muted); font-size: 14px; margin-top: 4px; }
+.reviews h3 { font-size: 18px; }
+#csvInput { width: 100%; font-family: ui-monospace, monospace; font-size: 13px; padding: 12px; border: 1px solid var(--line); border-radius: 10px; }
+.adminstat { grid-template-columns: repeat(5, 1fr); }
+@media (max-width: 900px) { .adminstat { grid-template-columns: repeat(2, 1fr); } }

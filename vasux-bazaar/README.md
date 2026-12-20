@@ -1,6 +1,6 @@
-# Vasux Bazaar
+# Zelora
 
-A clean, fictional online marketplace (Amazon/Flipkart style, own branding) built with plain HTML, CSS and JavaScript. No build step, no backend. Catalogue, cart, orders and accounts persist in the browser via localStorage.
+A viral gadgets store for the USA (own branding) built with plain HTML, CSS and JavaScript. No build step, no backend. Catalogue, cart, orders and accounts persist in the browser via localStorage.
 
 ## Pages
 
@@ -11,7 +11,7 @@ A clean, fictional online marketplace (Amazon/Flipkart style, own branding) buil
 
 ## Catalogue
 
-24 products across Electronics, Fashion and Home, INR prices, ratings and reviews. Images are Unsplash URLs with a fallback placeholder.
+24 viral gadgets across Smart Gadgets, Audio & Wearables and Home Tech, USD prices, ratings, reviews and sold counts. Images are Unsplash URLs with a fallback placeholder.
 
 ## Run locally
 
@@ -19,6 +19,6 @@ Serve the folder with any static server, for example `npx serve .` or `python3 -
 
 ## Deploy
 
-Static site. Deploy the folder to Vercel as project `vasux-bazaar` with SSO Protection off.
+Static site. Deploy the folder to Vercel as project `zelora` with SSO Protection off.
 
 ©2026 Vasux.in — Crafted by vasux.in
